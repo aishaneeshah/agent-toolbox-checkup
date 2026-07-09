@@ -5,7 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aishaneeshah/skill-auditor/internal/similarity"
 	"github.com/aishaneeshah/skill-auditor/internal/volume"
 )
 
@@ -17,7 +16,6 @@ type options struct {
 	paths           []string
 	projectDir      string
 	homeDir         string
-	threshold       float64
 	volumeThreshold int
 	failOn          string
 }
@@ -60,7 +58,6 @@ func registerScanFlags(cmd *cobra.Command, opts *options) {
 	f.StringArrayVar(&opts.paths, "path", nil, "extra directory to scan for skills (repeatable)")
 	f.StringVar(&opts.projectDir, "project-dir", "", "override the project directory (default: current directory)")
 	f.StringVar(&opts.homeDir, "home-dir", "", "override the user home directory (default: $HOME)")
-	f.Float64Var(&opts.threshold, "threshold", similarity.DefaultThreshold, "similarity score (0-1) above which a pair is flagged as a candidate")
 	f.IntVar(&opts.volumeThreshold, "volume-threshold", volume.DefaultThreshold, "model-invocable skill count above which the volume alert triggers")
 	f.StringVar(&opts.failOn, "fail-on", "error", "exit non-zero when findings reach this level: error, warning, or never")
 }

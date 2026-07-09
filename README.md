@@ -30,29 +30,35 @@ Flags:
 | `--path`             | —       | Extra directory to scan (repeatable)                                 |
 | `--project-dir`      | cwd     | Override the project directory                                       |
 | `--home-dir`         | `$HOME` | Override the user home directory                                     |
-| `--threshold`        | `0.35`  | Similarity score (0-1) above which a pair is flagged as a candidate  |
 | `--volume-threshold` | `15`    | Model-invocable skill count above which the volume alert triggers    |
 | `--fail-on`          | `error` | Exit non-zero at this level: `error`, `warning`, or `never`          |
 
 Exit codes: `0` clean, `1` findings at/above `--fail-on`, `2` a usage error
 (e.g. an invalid `--fail-on` value).
 
-The CLI only ever reports lexical **candidate pairs** — an unconfirmed,
-recall-biased signal, not a verdict. It never claims two skills actually
-collide in practice; that judgment needs to read both full skill bodies and
-reason about intent, which is what the plugin layer below is for.
+The CLI only does the parts that are genuinely mechanical: discovery,
+frontmatter/YAML parsing, structural lint, and counting. It does **not**
+attempt overlap detection — an earlier version tried a lexical (TF-IDF)
+prefilter for that, but testing showed it missed genuinely duplicate skills
+described in different words while flagging unrelated skills that merely
+shared boilerplate phrasing. Judging whether two skills actually compete for
+the same request needs to read full skill bodies and reason about intent,
+which the plugin layer below does directly instead.
 
 ## As a Claude Code plugin
 
 This repo is also a plugin: it bundles the CLI with a `/audit-skills` slash
-command. Inside a live agent session, the command runs `skill-auditor --json`,
-then reads the full bodies of just the lexically-flagged candidate pairs and
-renders a real verdict (routing-risk / false-positive) — using the agent's
-own reasoning as a free LLM judge, no embeddings API or extra
-API key required. It also cross-checks the scanned skills against whatever
-else is already live in the agent's own context (built-in and installed
-skills that have no file for the CLI to find), since those still compete
-for routing even though they can't be edited.
+command. Inside a live agent session, the command runs `skill-auditor --json`
+for the deterministic facts (lint issues, volume count), then reads every
+scanned skill's description together in a single pass and identifies which
+ones plausibly compete for the same kind of request — using the agent's own
+reasoning directly, no lexical prefilter, no embeddings API or extra API key
+required. For each group it identifies, it reads the full bodies and renders
+a real verdict (routing-risk / false-positive). It also cross-checks the
+scanned skills against whatever else is already live in the agent's own
+context (built-in and installed skills that have no file for the CLI to
+find), since those still compete for routing even though they can't be
+edited.
 
 To try it locally, point Claude Code at this repo as a plugin directory —
 during development, the pattern documented for testing Claude Code plugin

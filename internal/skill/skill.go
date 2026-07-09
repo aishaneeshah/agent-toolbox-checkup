@@ -33,3 +33,19 @@ type Skill struct {
 func (s *Skill) ModelInvocable() bool {
 	return !s.DisableModelInvocation
 }
+
+// ModelInvocablePool returns the subset of skills that can actually be
+// auto-triggered by the model: DisableModelInvocation == false, and a
+// non-empty Description (an empty description gives the model nothing to
+// route against, so it can never really be invoked regardless of the flag).
+// Every consumer that needs "the set of skills competing for routing" should
+// use this, so they can't drift on what "in the pool" means.
+func ModelInvocablePool(skills []*Skill) []*Skill {
+	pool := make([]*Skill, 0, len(skills))
+	for _, s := range skills {
+		if s.ModelInvocable() && s.Description != "" {
+			pool = append(pool, s)
+		}
+	}
+	return pool
+}

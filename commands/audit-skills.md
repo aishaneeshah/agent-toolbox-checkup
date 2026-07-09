@@ -11,11 +11,12 @@ allowed-tools: Bash(*), Read
 
 3. Report `lint_issues` and `volume_alert` as-is in your final summary — these are already deterministic, confirmed findings, not candidates that need further judgment.
 
-4. For `candidate_pairs` — and only those:
-   - If the list is empty, say so and skip to step 5.
-   - For each pair, read both skills' full SKILL.md at `skill_a_path`/`skill_b_path`.
-   - Apply the judging methodology in `$CLAUDE_PLUGIN_ROOT/skills/skill-auditor/SKILL.md` to render an explicit verdict per pair: routing-risk or false-positive, each with a one-line justification quoting the specific overlapping phrase.
-   - Never present an unreviewed candidate pair as a confirmed routing collision, and never silently drop a pair — every pair gets an explicit verdict, including false-positives.
+4. Identify related skills within the scanned set yourself — there is no lexical prefilter feeding you candidates anymore, so this is entirely your judgment:
+   - Read every model-invocable skill's `description` (`model_invocable: true` in the JSON) together, in one pass, the way a person skimming a table of contents would — not one pairwise comparison at a time.
+   - Compare each skill against every other one; don't stop at the first overlapping group you notice. Look for shared trigger conditions or intent, not just shared words — two descriptions phrased completely differently can still compete for the same request.
+   - For every group of two or more skills that plausibly compete for the same kind of request, follow up: read their full SKILL.md bodies at their `path`s, then apply the judging methodology in `$CLAUDE_PLUGIN_ROOT/skills/skill-auditor/SKILL.md` to render an explicit verdict — routing-risk or false-positive — with a one-line justification quoting the specific overlapping phrase or intent.
+   - Never claim a group is a confirmed routing collision without having read the bodies. If nothing overlaps, say so plainly rather than manufacturing a finding.
+   - This single pass is judgment, not mechanical enumeration — be honest in your final report if the skill count is large enough (roughly 50+) that you're not confident you caught every overlap.
 
 5. Cross-check against what's actually live right now, using nothing but your own context — no additional tool calls needed:
    - You already know, from your own system context, the full set of skills currently available for use with the Skill tool (built-ins, installed plugins, everything actually competing for routing this session). That list is not reachable by `skill-auditor` itself — some of it isn't backed by any file on disk at all.
@@ -23,4 +24,4 @@ allowed-tools: Bash(*), Read
    - The built-in/other skill can't be edited, so frame the remedy for the user's own skill: sharpen its description, add disambiguating trigger phrases, or set `disable-model-invocation: true` if the other skill should always win.
    - Also compare the *total* size of your own visible skill list (a superset that already includes the scanned skills) against `volume_alert.threshold`. Report this total-pool comparison alongside the CLI's scanned-only volume count, since the whole competing pool — not just what the user added — is what actually degrades routing.
 
-6. Produce one final report combining: lint issues, the scanned-only and total-pool volume alerts, your per-pair verdicts (including explicit false-positives), and any built-in/plugin collisions found in step 5.
+6. Produce one final report combining: lint issues, the scanned-only and total-pool volume alerts, your per-group verdicts (including explicit false-positives), and any built-in/plugin collisions found in step 5.

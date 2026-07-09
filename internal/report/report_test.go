@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/aishaneeshah/skill-auditor/internal/lint"
-	"github.com/aishaneeshah/skill-auditor/internal/similarity"
 	"github.com/aishaneeshah/skill-auditor/internal/skill"
 	"github.com/aishaneeshah/skill-auditor/internal/volume"
 )
@@ -19,12 +18,9 @@ func TestBuild(t *testing.T) {
 		{SkillName: "a", SkillPath: a.Path, Rule: "missing-fields", Severity: lint.SeverityError, Message: "bad"},
 		{SkillName: "a", SkillPath: a.Path, Rule: "body-length", Severity: lint.SeverityWarning, Message: "long"},
 	}
-	pairs := []similarity.Pair{
-		{A: a, B: b, CosineScore: 0.5, JaccardScore: 0.4, CombinedScore: 0.46, SharedTriggerPhrases: []string{"do x"}},
-	}
 	alert := volume.Alert{ModelInvocableCount: 1, Threshold: 15, Triggered: false, ExplicitOnlyCount: 1, ExplicitOnlySkills: []string{"b"}}
 
-	r := Build([]*skill.Skill{a, b}, issues, pairs, alert, []string{"/roots/x"})
+	r := Build([]*skill.Skill{a, b}, issues, alert, []string{"/roots/x"})
 
 	if r.SchemaVersion != SchemaVersion {
 		t.Errorf("SchemaVersion = %d, want %d", r.SchemaVersion, SchemaVersion)
@@ -38,12 +34,6 @@ func TestBuild(t *testing.T) {
 	if r.Summary.ErrorCount != 1 || r.Summary.WarningCount != 1 {
 		t.Errorf("ErrorCount/WarningCount = %d/%d, want 1/1", r.Summary.ErrorCount, r.Summary.WarningCount)
 	}
-	if len(r.CandidatePairs) != 1 {
-		t.Fatalf("CandidatePairs = %+v, want 1 entry", r.CandidatePairs)
-	}
-	if r.CandidatePairs[0].Note != unconfirmedNote {
-		t.Errorf("CandidatePairs[0].Note = %q, want fixed unconfirmed note", r.CandidatePairs[0].Note)
-	}
 	if r.VolumeAlert.ModelInvocableCount != 1 {
 		t.Errorf("VolumeAlert.ModelInvocableCount = %d, want 1", r.VolumeAlert.ModelInvocableCount)
 	}
@@ -51,7 +41,7 @@ func TestBuild(t *testing.T) {
 
 func TestWriteJSON_RoundTrips(t *testing.T) {
 	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
-	r := Build([]*skill.Skill{a}, nil, nil, volume.Alert{Threshold: 15}, []string{"/roots/x"})
+	r := Build([]*skill.Skill{a}, nil, volume.Alert{Threshold: 15}, []string{"/roots/x"})
 
 	var buf bytes.Buffer
 	if err := WriteJSON(&buf, r); err != nil {
@@ -77,10 +67,9 @@ func TestWriteJSON_RoundTrips(t *testing.T) {
 func TestWriteTable_DoesNotError(t *testing.T) {
 	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
 	issues := []lint.Issue{{SkillName: "a", Rule: "missing-fields", Severity: lint.SeverityError, Message: "bad"}}
-	pairs := []similarity.Pair{{A: a, B: a, CombinedScore: 0.5}}
 	alert := volume.Alert{ModelInvocableCount: 20, Threshold: 15, Triggered: true}
 
-	r := Build([]*skill.Skill{a}, issues, pairs, alert, []string{"/roots/x"})
+	r := Build([]*skill.Skill{a}, issues, alert, []string{"/roots/x"})
 
 	var buf bytes.Buffer
 	if err := WriteTable(&buf, r); err != nil {

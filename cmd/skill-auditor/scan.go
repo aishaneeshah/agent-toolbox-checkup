@@ -43,9 +43,8 @@ func runScan(opts *options, extraArgs []string, out io.Writer) error {
 	roots = append(roots, discover.ExtraRoots(extraArgs)...)
 
 	r, parseErrs := audit.Run(audit.Config{
-		Roots:               roots,
-		SimilarityThreshold: opts.threshold,
-		VolumeThreshold:     opts.volumeThreshold,
+		Roots:           roots,
+		VolumeThreshold: opts.volumeThreshold,
 	})
 	for _, e := range parseErrs {
 		fmt.Fprintln(os.Stderr, "warning:", e)

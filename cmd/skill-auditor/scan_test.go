@@ -31,20 +31,14 @@ func execute(t *testing.T, args []string) (out bytes.Buffer, err error) {
 	return out, err
 }
 
-func TestScan_JSONOutput_NearDuplicateAndVolume(t *testing.T) {
+func TestScan_JSONOutput_Volume(t *testing.T) {
 	tmp := t.TempDir()
 
-	writeFixtureSkill(t, tmp, "dup-a", "",
-		`This skill should be used when the user asks to "rotate a pdf" or "merge pdfs".`)
-	writeFixtureSkill(t, tmp, "dup-b", "",
-		`This skill should be used when the user wants to "rotate a pdf" or "merge pdfs".`)
 	writeFixtureSkill(t, tmp, "disabled", "disable-model-invocation: true\n",
 		`Reference doc, never auto-triggered.`)
 
-	// 16 more trivial, mutually unrelated, model-invocable skills to trip
-	// the default volume threshold of 15, without themselves colliding
-	// pairwise (each references a distinct multi-letter topic word, since
-	// single-letter tokens are dropped by the tokenizer).
+	// 16 trivial, model-invocable skills to trip the default volume
+	// threshold of 15.
 	fillerTopics := []string{
 		"weather", "calendar", "invoices", "spreadsheets", "translations",
 		"recipes", "playlists", "budgets", "itineraries", "contracts",
@@ -69,21 +63,14 @@ func TestScan_JSONOutput_NearDuplicateAndVolume(t *testing.T) {
 		t.Fatalf("output is not valid JSON: %v\n%s", jsonErr, out.String())
 	}
 
-	if r.Summary.TotalSkills != 19 {
-		t.Errorf("TotalSkills = %d, want 19", r.Summary.TotalSkills)
+	if r.Summary.TotalSkills != 17 {
+		t.Errorf("TotalSkills = %d, want 17", r.Summary.TotalSkills)
 	}
 	if r.Summary.ExplicitOnlySkills != 1 {
 		t.Errorf("ExplicitOnlySkills = %d, want 1", r.Summary.ExplicitOnlySkills)
 	}
-	if len(r.CandidatePairs) != 1 {
-		t.Fatalf("CandidatePairs = %+v, want exactly 1", r.CandidatePairs)
-	}
-	names := map[string]bool{r.CandidatePairs[0].SkillA: true, r.CandidatePairs[0].SkillB: true}
-	if !names["dup-a"] || !names["dup-b"] {
-		t.Errorf("candidate pair = %s/%s, want dup-a/dup-b", r.CandidatePairs[0].SkillA, r.CandidatePairs[0].SkillB)
-	}
 	if !r.VolumeAlert.Triggered {
-		t.Errorf("VolumeAlert.Triggered = false, want true (18 model-invocable skills > default threshold 15)")
+		t.Errorf("VolumeAlert.Triggered = false, want true (16 model-invocable skills > default threshold 15)")
 	}
 	for _, s := range r.Skills {
 		if s.Name == "disabled" && s.ModelInvocable {

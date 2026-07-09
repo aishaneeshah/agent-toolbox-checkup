@@ -1,19 +1,17 @@
-// Package audit ties discovery, lint, similarity, and volume together into
-// a single Report.
+// Package audit ties discovery, lint, and volume together into a single
+// Report.
 package audit
 
 import (
 	"github.com/aishaneeshah/skill-auditor/internal/discover"
 	"github.com/aishaneeshah/skill-auditor/internal/lint"
 	"github.com/aishaneeshah/skill-auditor/internal/report"
-	"github.com/aishaneeshah/skill-auditor/internal/similarity"
 	"github.com/aishaneeshah/skill-auditor/internal/volume"
 )
 
 type Config struct {
-	Roots               []discover.Root
-	SimilarityThreshold float64
-	VolumeThreshold     int
+	Roots           []discover.Root
+	VolumeThreshold int
 }
 
 // Run discovers skills under cfg.Roots and builds a Report. Returns any
@@ -23,7 +21,6 @@ func Run(cfg Config) (report.Report, []error) {
 	skills, parseErrs := discover.DiscoverSkills(cfg.Roots)
 
 	issues := lint.Run(skills)
-	pairs := similarity.ScorePairs(skills, similarity.Options{Threshold: cfg.SimilarityThreshold})
 	alert := volume.Evaluate(skills, cfg.VolumeThreshold)
 
 	roots := make([]string, len(cfg.Roots))
@@ -31,6 +28,6 @@ func Run(cfg Config) (report.Report, []error) {
 		roots[i] = r.Path
 	}
 
-	r := report.Build(skills, issues, pairs, alert, roots)
+	r := report.Build(skills, issues, alert, roots)
 	return r, parseErrs
 }

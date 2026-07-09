@@ -200,3 +200,13 @@ func TestWordCount(t *testing.T) {
 		t.Errorf("WordCount() = %d, want 5", got)
 	}
 }
+
+func TestModelInvocablePool(t *testing.T) {
+	on := &Skill{Name: "on", Description: "a routable skill"}
+	off := &Skill{Name: "off", Description: "a gated skill", DisableModelInvocation: true}
+	noDescription := &Skill{Name: "no-description"}
+	got := ModelInvocablePool([]*Skill{on, off, noDescription})
+	if len(got) != 1 || got[0].Name != "on" {
+		t.Errorf("ModelInvocablePool() = %+v, want only [on] (off is gated, no-description has nothing to route against)", got)
+	}
+}

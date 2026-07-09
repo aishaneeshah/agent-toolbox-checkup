@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/aishaneeshah/skill-auditor/internal/similarity"
 	"github.com/aishaneeshah/skill-auditor/internal/skill"
 )
 
@@ -36,6 +35,12 @@ const (
 // description — second-person phrasing anywhere in the text (not just as an
 // opener) is worth flagging.
 var secondPersonRe = regexp.MustCompile(`(?i)\b(use this skill when you|you should|you can|you need to|you'll|load (this )?skill when)\b`)
+
+// triggerPhraseRe matches a quoted or backticked example phrase, up to 300
+// characters — generous for the short examples these are meant to be, while
+// still guarding against pathological input (e.g. an entire quoted
+// paragraph).
+var triggerPhraseRe = regexp.MustCompile(`"[^"]{4,300}"|` + "`[^`]{4,300}`")
 
 func issue(s *skill.Skill, rule string, sev Severity, format string, args ...any) Issue {
 	return Issue{
@@ -79,13 +84,11 @@ func CheckDescriptionVoice(s *skill.Skill) []Issue {
 // CheckDescriptionTriggerPhrases flags descriptions with no quoted or
 // backticked example trigger phrases, which tend to be vague single-sentence
 // summaries that give the model little to match a user request against.
-// Reuses similarity.ExtractTriggerPhrases rather than a second copy of the
-// same pattern, so the two packages can't drift on what counts as a phrase.
 func CheckDescriptionTriggerPhrases(s *skill.Skill) []Issue {
 	if s.Description == "" {
 		return nil
 	}
-	if len(similarity.ExtractTriggerPhrases(s.Description)) == 0 {
+	if !triggerPhraseRe.MatchString(s.Description) {
 		return []Issue{issue(s, "description-trigger-phrases", SeverityWarning,
 			"no quoted example trigger phrases found in description; vague summaries hurt model routing")}
 	}

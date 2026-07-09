@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/aishaneeshah/skill-auditor/internal/lint"
-	"github.com/aishaneeshah/skill-auditor/internal/similarity"
 	"github.com/aishaneeshah/skill-auditor/internal/skill"
 	"github.com/aishaneeshah/skill-auditor/internal/volume"
 )
@@ -15,20 +14,14 @@ import (
 // change — the plugin layer's slash command depends on this shape.
 const SchemaVersion = 1
 
-// unconfirmedNote is always attached to every candidate pair verbatim, so
-// downstream consumers (a human, or an agent's prompt) can quote it back
-// rather than accidentally treating a lexical match as a confirmed finding.
-const unconfirmedNote = "unconfirmed lexical candidate — requires semantic review, not a confirmed routing collision"
-
 type Report struct {
-	SchemaVersion  int                 `json:"schema_version"`
-	GeneratedAt    time.Time           `json:"generated_at"`
-	RootsScanned   []string            `json:"roots_scanned"`
-	Skills         []SkillJSON         `json:"skills"`
-	LintIssues     []IssueJSON         `json:"lint_issues"`
-	CandidatePairs []CandidatePairJSON `json:"candidate_pairs"`
-	VolumeAlert    VolumeJSON          `json:"volume_alert"`
-	Summary        Summary             `json:"summary"`
+	SchemaVersion int         `json:"schema_version"`
+	GeneratedAt   time.Time   `json:"generated_at"`
+	RootsScanned  []string    `json:"roots_scanned"`
+	Skills        []SkillJSON `json:"skills"`
+	LintIssues    []IssueJSON `json:"lint_issues"`
+	VolumeAlert   VolumeJSON  `json:"volume_alert"`
+	Summary       Summary     `json:"summary"`
 }
 
 type SkillJSON struct {
@@ -52,18 +45,6 @@ type IssueJSON struct {
 	Message  string `json:"message"`
 }
 
-type CandidatePairJSON struct {
-	SkillA               string   `json:"skill_a"`
-	SkillAPath           string   `json:"skill_a_path"`
-	SkillB               string   `json:"skill_b"`
-	SkillBPath           string   `json:"skill_b_path"`
-	CosineScore          float64  `json:"cosine_score"`
-	JaccardScore         float64  `json:"jaccard_score"`
-	CombinedScore        float64  `json:"combined_score"`
-	SharedTriggerPhrases []string `json:"shared_trigger_phrases,omitempty"`
-	Note                 string   `json:"note"`
-}
-
 type VolumeJSON struct {
 	ModelInvocableCount int      `json:"model_invocable_count"`
 	Threshold           int      `json:"threshold"`
@@ -78,12 +59,14 @@ type Summary struct {
 	ExplicitOnlySkills   int `json:"explicit_only_skills"`
 	ErrorCount           int `json:"error_count"`
 	WarningCount         int `json:"warning_count"`
-	CandidatePairCount   int `json:"candidate_pair_count"`
 }
 
-// Build assembles a Report from the outputs of discovery, lint, similarity,
-// and volume.
-func Build(skills []*skill.Skill, issues []lint.Issue, pairs []similarity.Pair, alert volume.Alert, roots []string) Report {
+// Build assembles a Report from the outputs of discovery, lint, and volume.
+// Overlap/routing-entropy detection is not part of this Report — it happens
+// entirely in the plugin layer, where an agent reads the full Skills list in
+// one pass and judges relatedness directly, rather than through a lexical
+// prefilter here.
+func Build(skills []*skill.Skill, issues []lint.Issue, alert volume.Alert, roots []string) Report {
 	skillsJSON := make([]SkillJSON, len(skills))
 	for i, s := range skills {
 		skillsJSON[i] = SkillJSON{
@@ -118,28 +101,12 @@ func Build(skills []*skill.Skill, issues []lint.Issue, pairs []similarity.Pair, 
 		}
 	}
 
-	pairsJSON := make([]CandidatePairJSON, len(pairs))
-	for i, p := range pairs {
-		pairsJSON[i] = CandidatePairJSON{
-			SkillA:               p.A.Name,
-			SkillAPath:           p.A.Path,
-			SkillB:               p.B.Name,
-			SkillBPath:           p.B.Path,
-			CosineScore:          p.CosineScore,
-			JaccardScore:         p.JaccardScore,
-			CombinedScore:        p.CombinedScore,
-			SharedTriggerPhrases: p.SharedTriggerPhrases,
-			Note:                 unconfirmedNote,
-		}
-	}
-
 	return Report{
-		SchemaVersion:  SchemaVersion,
-		GeneratedAt:    time.Now().UTC(),
-		RootsScanned:   roots,
-		Skills:         skillsJSON,
-		LintIssues:     issuesJSON,
-		CandidatePairs: pairsJSON,
+		SchemaVersion: SchemaVersion,
+		GeneratedAt:   time.Now().UTC(),
+		RootsScanned:  roots,
+		Skills:        skillsJSON,
+		LintIssues:    issuesJSON,
 		VolumeAlert: VolumeJSON{
 			ModelInvocableCount: alert.ModelInvocableCount,
 			Threshold:           alert.Threshold,
@@ -153,7 +120,6 @@ func Build(skills []*skill.Skill, issues []lint.Issue, pairs []similarity.Pair, 
 			ExplicitOnlySkills:   alert.ExplicitOnlyCount,
 			ErrorCount:           errCount,
 			WarningCount:         warnCount,
-			CandidatePairCount:   len(pairs),
 		},
 	}
 }

@@ -4,7 +4,6 @@
 package volume
 
 import (
-	"github.com/aishaneeshah/skill-auditor/internal/similarity"
 	"github.com/aishaneeshah/skill-auditor/internal/skill"
 )
 
@@ -25,18 +24,16 @@ type Alert struct {
 	ExplicitOnlySkills  []string
 }
 
-// Evaluate counts model-invocable skills against threshold, using the same
-// pool definition similarity.ScorePairs uses so the two subsystems can't
-// drift on what counts as "in the pool". Every skill not in that pool —
-// whether explicitly gated via disable-model-invocation, or unroutable
-// because it has no description to match against — is excluded from the
-// count and reported separately as explicit-only, since neither ever
-// competes for auto-routing. ExplicitOnlyCount + ModelInvocableCount always
-// equals len(skills): explicitOnly is derived as the pool's exact
+// Evaluate counts model-invocable skills against threshold. Every skill not
+// in that pool — whether explicitly gated via disable-model-invocation, or
+// unroutable because it has no description to match against — is excluded
+// from the count and reported separately as explicit-only, since neither
+// ever competes for auto-routing. ExplicitOnlyCount + ModelInvocableCount
+// always equals len(skills): explicitOnly is derived as the pool's exact
 // complement, not recomputed from a separate predicate, so the two counts
 // can't drift apart.
 func Evaluate(skills []*skill.Skill, threshold int) Alert {
-	pool := similarity.ModelInvocablePool(skills)
+	pool := skill.ModelInvocablePool(skills)
 	inPool := make(map[*skill.Skill]bool, len(pool))
 	for _, s := range pool {
 		inPool[s] = true
