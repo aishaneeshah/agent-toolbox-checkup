@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Builds the skill-auditor CLI into bin/, run on first /audit-skills use.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if ! command -v go >/dev/null 2>&1; then
+  echo "skill-auditor: 'go' was not found on PATH. Install a Go toolchain (https://go.dev/dl/) and try again." >&2
+  exit 1
+fi
+
+mkdir -p "$ROOT/bin"
+( cd "$ROOT" && go build -o "$ROOT/bin/skill-auditor" ./cmd/skill-auditor )
