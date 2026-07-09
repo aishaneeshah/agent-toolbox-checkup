@@ -1,6 +1,6 @@
 ---
 name: skill-auditor
-description: Reference methodology for judging whether a lexically-flagged pair of Claude Code skills is a genuine routing-confusion risk or instruction conflict. Used internally by /audit-skills.
+description: Reference methodology for judging whether a lexically-flagged pair of Claude Code skills is a genuine routing-confusion risk. Used internally by /audit-skills.
 disable-model-invocation: true
 ---
 
@@ -16,19 +16,12 @@ Ask: if a user's request plausibly matches skill A's description, would a reason
 - **Stronger variant**: the two are near-duplicates that should be merged, or one deleted, not merely "confusable."
 - **False positive**: shared vocabulary but disjoint trigger conditions on closer reading (different tools, different scope, different explicit trigger phrases).
 
-## 2. Instruction conflict
-
-Ask: do the two bodies give contradictory guidance that would produce inconsistent behavior depending on which one happened to trigger?
-
-- **Real conflict**: an agent following skill A's instructions on a task would violate an explicit instruction in skill B's body for what looks like the same task (e.g. one says "always confirm before X," the other covering the same class of task says "never ask, just do X").
-- **False positive**: differing guidance, but the two skills genuinely apply to different scopes.
-
-## 3. Output
+## 2. Output
 
 For each pair, give:
 
-- A verdict: routing-risk (yes/no), conflict (yes/no), or false-positive.
-- A one- or two-sentence justification quoting the specific phrases or instructions that support it.
-- If applicable, a suggested remedy: narrow a description, add a disambiguating trigger phrase, set `disable-model-invocation` on the one that should lose, merge the two skills, or reconcile a contradictory instruction.
+- A verdict: routing-risk (yes/no), or false-positive.
+- A one- or two-sentence justification quoting the specific phrases that support it.
+- If applicable, a suggested remedy: narrow a description, add a disambiguating trigger phrase, set `disable-model-invocation` on the one that should lose, or merge the two skills.
 
 Never upgrade a pair to "confirmed" based on the lexical score alone — it's a coarse recall prefilter, not evidence. Never silently drop a pair — always render an explicit verdict, including false-positive.

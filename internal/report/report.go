@@ -18,7 +18,7 @@ const SchemaVersion = 1
 // unconfirmedNote is always attached to every candidate pair verbatim, so
 // downstream consumers (a human, or an agent's prompt) can quote it back
 // rather than accidentally treating a lexical match as a confirmed finding.
-const unconfirmedNote = "unconfirmed lexical candidate — requires semantic review, not a confirmed conflict"
+const unconfirmedNote = "unconfirmed lexical candidate — requires semantic review, not a confirmed routing collision"
 
 type Report struct {
 	SchemaVersion  int                 `json:"schema_version"`

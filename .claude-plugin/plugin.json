@@ -1,5 +1,5 @@
 {
   "name": "skill-auditor",
-  "description": "Audits your Claude Code skill collection for routing-entropy risk (near-duplicate trigger descriptions, too many concurrently model-invocable skills) and instruction conflicts between skills.",
+  "description": "Audits your Claude Code skill collection for routing-entropy risk: near-duplicate trigger descriptions and too many concurrently model-invocable skills.",
   "version": "0.1.0"
 }

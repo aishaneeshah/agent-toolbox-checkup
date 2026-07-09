@@ -1,14 +1,10 @@
 # skill-auditor
 
-Audits a collection of Claude Code Agent Skills (`SKILL.md` files) for two
-problems a model can't self-diagnose:
-
-1. **Routing entropy** — skills with semantically similar `description`
-   fields make the model's choice of which to trigger a coin flip, and
-   simply having too many concurrently model-invocable skills makes this
-   worse on its own.
-2. **Conflicting instructions** — two skills' bodies can give contradictory
-   guidance, with behavior depending on which one happened to trigger.
+Audits a collection of Claude Code Agent Skills (`SKILL.md` files) for
+**routing entropy**: skills with semantically similar `description` fields
+make the model's choice of which to trigger a coin flip, and simply having
+too many concurrently model-invocable skills makes this worse on its own —
+a problem the model can't self-diagnose.
 
 ## Standalone CLI
 
@@ -43,16 +39,16 @@ Exit codes: `0` clean, `1` findings at/above `--fail-on`, `2` a usage error
 
 The CLI only ever reports lexical **candidate pairs** — an unconfirmed,
 recall-biased signal, not a verdict. It never claims two skills actually
-conflict; that judgment needs to read both full skill bodies and reason
-about intent, which is what the plugin layer below is for.
+collide in practice; that judgment needs to read both full skill bodies and
+reason about intent, which is what the plugin layer below is for.
 
 ## As a Claude Code plugin
 
 This repo is also a plugin: it bundles the CLI with a `/audit-skills` slash
 command. Inside a live agent session, the command runs `skill-auditor --json`,
 then reads the full bodies of just the lexically-flagged candidate pairs and
-renders a real verdict (routing-risk / conflict / false-positive) — using
-the agent's own reasoning as a free LLM judge, no embeddings API or extra
+renders a real verdict (routing-risk / false-positive) — using the agent's
+own reasoning as a free LLM judge, no embeddings API or extra
 API key required. It also cross-checks the scanned skills against whatever
 else is already live in the agent's own context (built-in and installed
 skills that have no file for the CLI to find), since those still compete

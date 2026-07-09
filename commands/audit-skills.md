@@ -1,5 +1,5 @@
 ---
-description: Audit installed Claude Code skills for routing conflicts and description overlap
+description: Audit installed Claude Code skills for routing-entropy risk and description overlap
 allowed-tools: Bash(*), Read
 ---
 
@@ -14,8 +14,8 @@ allowed-tools: Bash(*), Read
 4. For `candidate_pairs` — and only those:
    - If the list is empty, say so and skip to step 5.
    - For each pair, read both skills' full SKILL.md at `skill_a_path`/`skill_b_path`.
-   - Apply the judging methodology in `$CLAUDE_PLUGIN_ROOT/skills/skill-auditor/SKILL.md` to render an explicit verdict per pair: routing-risk, conflict, or false-positive, each with a one-line justification quoting the specific overlapping phrase or contradictory instruction.
-   - Never present an unreviewed candidate pair as a confirmed conflict, and never silently drop a pair — every pair gets an explicit verdict, including false-positives.
+   - Apply the judging methodology in `$CLAUDE_PLUGIN_ROOT/skills/skill-auditor/SKILL.md` to render an explicit verdict per pair: routing-risk or false-positive, each with a one-line justification quoting the specific overlapping phrase.
+   - Never present an unreviewed candidate pair as a confirmed routing collision, and never silently drop a pair — every pair gets an explicit verdict, including false-positives.
 
 5. Cross-check against what's actually live right now, using nothing but your own context — no additional tool calls needed:
    - You already know, from your own system context, the full set of skills currently available for use with the Skill tool (built-ins, installed plugins, everything actually competing for routing this session). That list is not reachable by `skill-auditor` itself — some of it isn't backed by any file on disk at all.
