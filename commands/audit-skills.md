@@ -1,5 +1,5 @@
 ---
-description: Audit installed Claude Code skills for routing-entropy risk and description overlap
+description: Run a checkup on your installed Claude Code skills for routing entropy (description overlap, too many model-invocable skills) and description-quality issues that degrade skill selection
 allowed-tools: Bash(*), Read
 ---
 

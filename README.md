@@ -1,15 +1,30 @@
 # agent-toolbox-checkup
 
-Audits a collection of Claude Code Agent Skills (`SKILL.md` files) for
-**routing entropy**: skills with semantically similar `description` fields
-make the model's choice of which to trigger a coin flip, and simply having
-too many concurrently model-invocable skills makes this worse on its own —
-a problem the model can't self-diagnose.
+A routine checkup for your agent's toolbox, run at the point of usage.
 
-The generic name is deliberate — an agent toolbox checkup implies auditing
-the whole toolbox an agent reaches for (skills, tools, MCP servers). Today
-this only audits Claude Code Skills; treat the broader name as room to grow
-into, not a claim about what's implemented right now.
+Every skill you add can be individually well-written and highly vetted and
+still hurt you in aggregate: it's the *combination* of everything the agent
+can reach for that decides how well it routes, and that's a failure the model
+can't self-diagnose, because each skill looks fine on its own. As the toolbox
+grows you have no signal for when the mix has started to degrade. This is that
+signal — a checkup you re-run as you add things, not a one-time lint of a
+single skill.
+
+Today the checkup focuses on Claude Code Agent Skills (`SKILL.md` files), on
+two fronts:
+
+- **Routing entropy** — skills whose `description` fields overlap enough that
+  the model's choice of which to trigger becomes a coin flip, plus a volume
+  alert for when the sheer count of concurrently model-invocable skills is high
+  enough to degrade selection on its own.
+- **Description optimization** — per-skill checks that keep each description
+  routable: model-facing third-person voice, concrete example trigger phrases,
+  and bodies small enough to disclose progressively.
+
+The name is deliberately broader than skills — an agent's toolbox is skills,
+tools, and MCP servers, and the same combination-level question applies to all
+of them. Today only Claude Code Skills are audited; treat the broader name as
+room to grow into, not a claim about what ships now.
 
 ## Standalone CLI
 
@@ -42,13 +57,14 @@ Exit codes: `0` clean, `1` findings at/above `--fail-on`, `2` a usage error
 (e.g. an invalid `--fail-on` value).
 
 The CLI only does the parts that are genuinely mechanical: discovery,
-frontmatter/YAML parsing, structural lint, and counting. It does **not**
-attempt overlap detection — an earlier version tried a lexical (TF-IDF)
-prefilter for that, but testing showed it missed genuinely duplicate skills
-described in different words while flagging unrelated skills that merely
-shared boilerplate phrasing. Judging whether two skills actually compete for
-the same request needs to read full skill bodies and reason about intent,
-which the plugin layer below does directly instead.
+frontmatter/YAML parsing, description-quality and structural lint, and
+counting. It does **not** attempt overlap detection — an earlier version
+tried a lexical (TF-IDF) prefilter for that, but testing showed it missed
+genuinely duplicate skills described in different words while flagging
+unrelated skills that merely shared boilerplate phrasing. Judging whether
+two skills actually compete for the same request needs to read full skill
+bodies and reason about intent, which the plugin layer below does directly
+instead.
 
 ## As a Claude Code plugin
 

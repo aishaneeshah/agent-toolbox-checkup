@@ -1,5 +1,5 @@
 {
   "name": "agent-toolbox-checkup",
-  "description": "Audits your Claude Code skill collection for routing-entropy risk: near-duplicate trigger descriptions and too many concurrently model-invocable skills.",
+  "description": "A point-of-usage checkup for your agent's skill toolbox: flags routing entropy (overlapping trigger descriptions, too many concurrently model-invocable skills) and description-quality issues that hurt skill selection — the combination-level problems individual skills can't reveal.",
   "version": "0.1.0"
 }
