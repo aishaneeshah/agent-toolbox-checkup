@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 func writeSkill(t *testing.T, dir, name, description string) string {

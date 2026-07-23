@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/aishaneeshah/skill-auditor/internal/report"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/report"
 )
 
 func writeFixtureSkill(t *testing.T, dir, name, extraFrontmatter, description string) {

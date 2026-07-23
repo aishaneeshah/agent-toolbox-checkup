@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 // DiscoverSkills walks each root in order and parses every SKILL.md found.

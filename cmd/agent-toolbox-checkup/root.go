@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/aishaneeshah/skill-auditor/internal/volume"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/volume"
 )
 
 // options holds every flag value. Kept as a plain struct (rather than
@@ -38,7 +38,7 @@ func newRootCmd(out io.Writer) *cobra.Command {
 	opts := &options{}
 
 	root := &cobra.Command{
-		Use:           "skill-auditor [paths...]",
+		Use:           "agent-toolbox-checkup [paths...]",
 		Short:         "Audit Claude Code Agent Skills for routing-entropy risk",
 		Args:          cobra.ArbitraryArgs,
 		SilenceUsage:  true,

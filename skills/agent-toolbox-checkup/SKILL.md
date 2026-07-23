@@ -1,10 +1,10 @@
 ---
-name: skill-auditor
+name: agent-toolbox-checkup
 description: Reference methodology for judging whether a group of Claude Code skills identified as related is a genuine routing-confusion risk. Used internally by /audit-skills.
 disable-model-invocation: true
 ---
 
-# Skill Auditor — Judging Methodology
+# Toolbox Checkup — Judging Methodology
 
 You identified this group yourself, in a single pass over every skill's description — there is no lexical prefilter behind it, and identification is not the same as confirmation. Render the actual verdict from the full text of every skill in the group.
 

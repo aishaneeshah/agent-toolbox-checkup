@@ -1,4 +1,4 @@
-module github.com/aishaneeshah/skill-auditor
+module github.com/aishaneeshah/agent-toolbox-checkup
 
 go 1.26.4
 

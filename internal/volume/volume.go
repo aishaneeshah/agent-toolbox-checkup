@@ -4,7 +4,7 @@
 package volume
 
 import (
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 // DefaultThreshold mirrors the well-known "too many tools" degradation seen

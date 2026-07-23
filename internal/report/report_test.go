@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/aishaneeshah/skill-auditor/internal/lint"
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
-	"github.com/aishaneeshah/skill-auditor/internal/volume"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/lint"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/volume"
 )
 
 func TestBuild(t *testing.T) {
