@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Toolbox Checkup — Judging Methodology
 
+**Scope**: this methodology judges routing collisions *between* skills in a collection — whether two or more of them plausibly compete for the same request. It is not a single-skill quality, structure, or security review (missing frontmatter fields, bad examples, prompt-injection risk in a skill's own instructions, etc.) — that's a different, already well-covered problem. If a skill looks poorly written but doesn't overlap with anything else in its group, that's out of scope here; don't fold it into the verdict.
+
 You identified this group yourself, in a single pass over every skill's description — there is no lexical prefilter behind it, and identification is not the same as confirmation. Render the actual verdict from the full text of every skill in the group.
 
 ## 1. Routing-confusion risk
