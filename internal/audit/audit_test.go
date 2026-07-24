@@ -31,11 +31,10 @@ func TestRun_EndToEnd(t *testing.T) {
 		`This skill should be used when the user asks about "database schema" or "sql query".`)
 	writeSkillFile(t, root, "explicit-only", "disable-model-invocation: true\n",
 		`Reference material, never auto-triggered.`)
-	writeSkillFile(t, root, "broken-desc", "", "") // empty description -> lint error, and excluded from the model-invocable pool (nothing to route against)
+	writeSkillFile(t, root, "no-description", "", "") // empty description -> excluded from the model-invocable pool (nothing to route against)
 
 	r, parseErrs := Run(Config{
-		Roots:           []discover.Root{{Path: root, Source: skill.SourceProject}},
-		VolumeThreshold: 15,
+		Roots: []discover.Root{{Path: root, Source: skill.SourceProject}},
 	})
 	if len(parseErrs) != 0 {
 		t.Fatalf("unexpected parse errors: %v", parseErrs)
@@ -45,13 +44,7 @@ func TestRun_EndToEnd(t *testing.T) {
 		t.Errorf("TotalSkills = %d, want 4", r.Summary.TotalSkills)
 	}
 	if r.Summary.ExplicitOnlySkills != 2 {
-		t.Errorf("ExplicitOnlySkills = %d, want 2 (explicit-only via the gate flag, broken-desc via having no description)", r.Summary.ExplicitOnlySkills)
-	}
-	if r.Summary.ErrorCount == 0 {
-		t.Errorf("ErrorCount = 0, want at least 1 (broken-desc has empty description)")
-	}
-	if r.VolumeAlert.Triggered {
-		t.Errorf("VolumeAlert.Triggered = true, want false (only 2 model-invocable skills)")
+		t.Errorf("ExplicitOnlySkills = %d, want 2 (explicit-only via the gate flag, no-description via having no description)", r.Summary.ExplicitOnlySkills)
 	}
 	if r.Summary.ModelInvocableSkills != 2 {
 		t.Errorf("ModelInvocableSkills = %d, want 2", r.Summary.ModelInvocableSkills)

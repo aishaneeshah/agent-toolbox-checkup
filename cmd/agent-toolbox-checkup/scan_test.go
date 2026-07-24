@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,31 +30,20 @@ func execute(t *testing.T, args []string) (out bytes.Buffer, err error) {
 	return out, err
 }
 
-func TestScan_JSONOutput_Volume(t *testing.T) {
+func TestScan_JSONOutput_Inventory(t *testing.T) {
 	tmp := t.TempDir()
 
 	writeFixtureSkill(t, tmp, "disabled", "disable-model-invocation: true\n",
 		`Reference doc, never auto-triggered.`)
-
-	// 16 trivial, model-invocable skills to trip the default volume
-	// threshold of 15.
-	fillerTopics := []string{
-		"weather", "calendar", "invoices", "spreadsheets", "translations",
-		"recipes", "playlists", "budgets", "itineraries", "contracts",
-		"resumes", "flashcards", "podcasts", "workouts", "gardening", "genealogy",
-	}
-	for _, topic := range fillerTopics {
-		writeFixtureSkill(t, tmp, "filler-"+topic, "",
-			`This skill should be used when the user asks about "`+topic+`".`)
-	}
+	writeFixtureSkill(t, tmp, "weather", "",
+		`This skill should be used when the user asks about "weather".`)
+	writeFixtureSkill(t, tmp, "calendar", "",
+		`This skill should be used when the user asks about "calendar".`)
 
 	emptyHome := t.TempDir()
 	out, err := execute(t, []string{"--json", "--path", tmp, "--project-dir", emptyHome, "--home-dir", emptyHome})
-	// Default --fail-on is "error", and none of these fixtures have lint
-	// errors (only a triggered volume alert, which doesn't gate at the
-	// "error" level), so this run should succeed.
 	if err != nil {
-		t.Fatalf("unexpected error under default --fail-on=error: %v\n%s", err, out.String())
+		t.Fatalf("unexpected error: %v\n%s", err, out.String())
 	}
 
 	var r report.Report
@@ -63,61 +51,19 @@ func TestScan_JSONOutput_Volume(t *testing.T) {
 		t.Fatalf("output is not valid JSON: %v\n%s", jsonErr, out.String())
 	}
 
-	if r.Summary.TotalSkills != 17 {
-		t.Errorf("TotalSkills = %d, want 17", r.Summary.TotalSkills)
+	if r.Summary.TotalSkills != 3 {
+		t.Errorf("TotalSkills = %d, want 3", r.Summary.TotalSkills)
+	}
+	if r.Summary.ModelInvocableSkills != 2 {
+		t.Errorf("ModelInvocableSkills = %d, want 2", r.Summary.ModelInvocableSkills)
 	}
 	if r.Summary.ExplicitOnlySkills != 1 {
 		t.Errorf("ExplicitOnlySkills = %d, want 1", r.Summary.ExplicitOnlySkills)
-	}
-	if !r.VolumeAlert.Triggered {
-		t.Errorf("VolumeAlert.Triggered = false, want true (16 model-invocable skills > default threshold 15)")
 	}
 	for _, s := range r.Skills {
 		if s.Name == "disabled" && s.ModelInvocable {
 			t.Errorf("disabled skill reported as model_invocable")
 		}
-	}
-}
-
-func TestScan_FailOnWarning_TriggersOnVolumeAlert(t *testing.T) {
-	tmp := t.TempDir()
-	fillerTopics := []string{
-		"weather", "calendar", "invoices", "spreadsheets", "translations",
-		"recipes", "playlists", "budgets", "itineraries", "contracts",
-		"resumes", "flashcards", "podcasts", "workouts", "gardening", "genealogy",
-	}
-	for _, topic := range fillerTopics {
-		writeFixtureSkill(t, tmp, "filler-"+topic, "",
-			`This skill should be used when the user asks about "`+topic+`".`)
-	}
-	emptyHome := t.TempDir()
-
-	_, err := execute(t, []string{"--json", "--path", tmp, "--project-dir", emptyHome, "--home-dir", emptyHome, "--fail-on", "warning"})
-	var fe *findingsError
-	if !errors.As(err, &fe) {
-		t.Fatalf("expected findingsError from triggered volume alert under --fail-on warning, got: %v", err)
-	}
-}
-
-func TestScan_FailOnNever_NeverFails(t *testing.T) {
-	tmp := t.TempDir()
-	writeFixtureSkill(t, tmp, "broken", "", "") // empty description -> lint error
-	emptyHome := t.TempDir()
-
-	_, err := execute(t, []string{"--json", "--path", tmp, "--project-dir", emptyHome, "--home-dir", emptyHome, "--fail-on", "never"})
-	if err != nil {
-		t.Fatalf("--fail-on never should never fail, got: %v", err)
-	}
-}
-
-func TestScan_InvalidFailOn_IsUsageError(t *testing.T) {
-	_, err := execute(t, []string{"--fail-on", "bogus"})
-	if err == nil {
-		t.Fatal("expected a usage error for invalid --fail-on value")
-	}
-	var fe *findingsError
-	if errors.As(err, &fe) {
-		t.Fatal("invalid --fail-on should be a usage error, not a findingsError")
 	}
 }
 

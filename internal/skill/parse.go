@@ -129,8 +129,3 @@ func splitFrontmatter(raw []byte) (fm []byte, body string, err error) {
 
 	return fmBuf.Bytes(), bodyBuf.String(), nil
 }
-
-// WordCount returns the whitespace-delimited word count of the skill body.
-func (s *Skill) WordCount() int {
-	return len(strings.Fields(s.Body))
-}

@@ -11,12 +11,6 @@ import (
 )
 
 func runScan(opts *options, extraArgs []string, out io.Writer) error {
-	switch opts.failOn {
-	case "error", "warning", "never":
-	default:
-		return fmt.Errorf("invalid --fail-on value %q: must be one of error, warning, never", opts.failOn)
-	}
-
 	projectDir := opts.projectDir
 	if projectDir == "" {
 		wd, err := os.Getwd()
@@ -42,37 +36,19 @@ func runScan(opts *options, extraArgs []string, out io.Writer) error {
 	roots = append(roots, discover.ExtraRoots(opts.paths)...)
 	roots = append(roots, discover.ExtraRoots(extraArgs)...)
 
-	r, parseErrs := audit.Run(audit.Config{
-		Roots:           roots,
-		VolumeThreshold: opts.volumeThreshold,
-	})
+	r, parseErrs := audit.Run(audit.Config{Roots: roots})
 	for _, e := range parseErrs {
 		fmt.Fprintln(os.Stderr, "warning:", e)
 	}
 
-	var writeErr error
 	if opts.jsonOutput {
-		writeErr = report.WriteJSON(out, r)
-	} else {
-		writeErr = report.WriteTable(out, r)
+		if err := report.WriteJSON(out, r); err != nil {
+			return fmt.Errorf("writing report: %w", err)
+		}
+		return nil
 	}
-	if writeErr != nil {
-		return fmt.Errorf("writing report: %w", writeErr)
-	}
-
-	if shouldFail(r, opts.failOn) {
-		return &findingsError{msg: "findings at or above --fail-on level"}
+	if err := report.WriteTable(out, r); err != nil {
+		return fmt.Errorf("writing report: %w", err)
 	}
 	return nil
-}
-
-func shouldFail(r report.Report, failOn string) bool {
-	switch failOn {
-	case "never":
-		return false
-	case "warning":
-		return r.Summary.ErrorCount > 0 || r.Summary.WarningCount > 0 || r.VolumeAlert.Triggered
-	default: // "error"
-		return r.Summary.ErrorCount > 0
-	}
 }

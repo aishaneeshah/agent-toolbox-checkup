@@ -194,13 +194,6 @@ body
 	}
 }
 
-func TestWordCount(t *testing.T) {
-	s := &Skill{Body: "one two three\nfour   five"}
-	if got := s.WordCount(); got != 5 {
-		t.Errorf("WordCount() = %d, want 5", got)
-	}
-}
-
 func TestModelInvocablePool(t *testing.T) {
 	on := &Skill{Name: "on", Description: "a routable skill"}
 	off := &Skill{Name: "off", Description: "a gated skill", DisableModelInvocation: true}
