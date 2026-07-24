@@ -51,6 +51,7 @@ Flags:
 | `--path`             | —       | Extra directory to scan (repeatable)                                 |
 | `--project-dir`      | cwd     | Override the project directory                                       |
 | `--home-dir`         | `$HOME` | Override the user home directory                                     |
+| `--session-skills`   | `false` | Also fetch the live session's full skill set (built-ins included) via a headless `claude` probe |
 
 Exit codes: `0` success, `2` a usage or I/O error. The CLI only reports an
 inventory, so it never exits non-zero on the *contents* of your skills.
@@ -63,6 +64,24 @@ described in different words while flagging unrelated skills that merely
 shared boilerplate phrasing. Judging whether two skills actually compete for
 the same request needs to read full skill bodies and reason about intent,
 which the plugin layer below does directly instead.
+
+### Grounding against the live session (`--session-skills`)
+
+The file scan only sees skills that exist as `SKILL.md` files. It can't see
+Claude Code's **built-in** skills (compiled into the binary, no file on disk)
+or other loaded plugins — yet those still compete for routing. With
+`--session-skills`, the CLI briefly runs `claude` in headless mode and reads
+the skill list from its startup event, adding a `session_skills` block to the
+output: a deterministic list of *every* skill loaded in a live session,
+built-ins included.
+
+It's a grounding signal, not a full picture. It's **names only** — built-in
+bodies aren't on disk, so it tells you *which* skills compete, and the judging
+agent supplies *what each does* from its own knowledge. It requires the
+`claude` CLI on PATH and authenticated; if the probe fails, `session_skills`
+reports `available: false` and the scan still succeeds. The list reflects a
+fresh headless session in the current directory, which can differ from a
+session started with custom plugins or settings.
 
 ## As a Claude Code plugin
 
