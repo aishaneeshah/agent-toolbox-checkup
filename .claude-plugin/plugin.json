@@ -1,5 +1,8 @@
 {
   "name": "agent-toolbox-checkup",
   "description": "A point-of-usage checkup for your agent's skill toolbox: surfaces routing entropy — Claude Code skills whose trigger descriptions overlap enough that the model can't reliably tell which one a request should go to.",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "author": {
+    "name": "Aishanee Shah"
+  }
 }

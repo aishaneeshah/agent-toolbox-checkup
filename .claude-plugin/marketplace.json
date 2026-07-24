@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "aishaneeshah-plugins",
+  "description": "Aishanee Shah's Claude Code plugins.",
+  "owner": {
+    "name": "Aishanee Shah"
+  },
+  "plugins": [
+    {
+      "name": "agent-toolbox-checkup",
+      "source": "./",
+      "description": "A point-of-usage checkup for your agent's skill toolbox: surfaces routing entropy — Claude Code skills whose trigger descriptions overlap enough that the model can't reliably tell which one a request should go to.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Aishanee Shah"
+      },
+      "category": "workflow",
+      "repository": "https://github.com/aishaneeshah/agent-toolbox-checkup"
+    }
+  ]
+}
