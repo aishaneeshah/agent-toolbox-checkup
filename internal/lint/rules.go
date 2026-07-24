@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 type Severity string

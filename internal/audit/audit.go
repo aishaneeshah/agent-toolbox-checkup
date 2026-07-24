@@ -3,10 +3,10 @@
 package audit
 
 import (
-	"github.com/aishaneeshah/skill-auditor/internal/discover"
-	"github.com/aishaneeshah/skill-auditor/internal/lint"
-	"github.com/aishaneeshah/skill-auditor/internal/report"
-	"github.com/aishaneeshah/skill-auditor/internal/volume"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/discover"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/lint"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/report"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/volume"
 )
 
 type Config struct {

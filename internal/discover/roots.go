@@ -5,7 +5,7 @@ package discover
 import (
 	"path/filepath"
 
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 // Root is a directory to search for skills, tagged with where it came from.

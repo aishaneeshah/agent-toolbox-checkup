@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 func invocableSkills(n int) []*skill.Skill {

@@ -1,5 +1,5 @@
 {
-  "name": "skill-auditor",
+  "name": "agent-toolbox-checkup",
   "description": "Audits your Claude Code skill collection for routing-entropy risk: near-duplicate trigger descriptions and too many concurrently model-invocable skills.",
   "version": "0.1.0"
 }

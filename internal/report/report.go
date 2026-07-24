@@ -5,9 +5,9 @@ package report
 import (
 	"time"
 
-	"github.com/aishaneeshah/skill-auditor/internal/lint"
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
-	"github.com/aishaneeshah/skill-auditor/internal/volume"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/lint"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/volume"
 )
 
 // SchemaVersion is the JSON contract version. Bump on any breaking field

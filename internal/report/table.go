@@ -8,7 +8,7 @@ import (
 
 // WriteTable renders r as a human-readable set of tables.
 func WriteTable(w io.Writer, r Report) error {
-	fmt.Fprintf(w, "skill-auditor\n")
+	fmt.Fprintf(w, "agent-toolbox-checkup\n")
 	fmt.Fprintf(w, "  skills scanned:        %d\n", r.Summary.TotalSkills)
 	fmt.Fprintf(w, "  model-invocable:       %d\n", r.Summary.ModelInvocableSkills)
 	fmt.Fprintf(w, "  explicit-only:         %d\n", r.Summary.ExplicitOnlySkills)

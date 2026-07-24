@@ -1,4 +1,4 @@
-// Command skill-auditor audits a directory tree of Claude Code Agent
+// Command agent-toolbox-checkup audits a directory tree of Claude Code Agent
 // Skills (SKILL.md files) for lint issues, lexical description overlap
 // ("routing entropy" candidates), and an excessive count of concurrently
 // model-invocable skills.

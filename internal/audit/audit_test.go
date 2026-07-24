@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/aishaneeshah/skill-auditor/internal/discover"
-	"github.com/aishaneeshah/skill-auditor/internal/skill"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/discover"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 func writeSkillFile(t *testing.T, dir, name, frontmatterExtra, description string) {

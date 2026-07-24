@@ -1,4 +1,4 @@
-# skill-auditor
+# agent-toolbox-checkup
 
 Audits a collection of Claude Code Agent Skills (`SKILL.md` files) for
 **routing entropy**: skills with semantically similar `description` fields
@@ -6,11 +6,16 @@ make the model's choice of which to trigger a coin flip, and simply having
 too many concurrently model-invocable skills makes this worse on its own —
 a problem the model can't self-diagnose.
 
+The generic name is deliberate — an agent toolbox checkup implies auditing
+the whole toolbox an agent reaches for (skills, tools, MCP servers). Today
+this only audits Claude Code Skills; treat the broader name as room to grow
+into, not a claim about what's implemented right now.
+
 ## Standalone CLI
 
 ```sh
-go build -o bin/skill-auditor ./cmd/skill-auditor
-./bin/skill-auditor
+go build -o bin/agent-toolbox-checkup ./cmd/agent-toolbox-checkup
+./bin/agent-toolbox-checkup
 ```
 
 By default it looks under `<cwd>/.claude/skills` and `~/.claude/skills`.
@@ -19,7 +24,7 @@ Add more directories as positional arguments or with `--path` (repeatable)
 to lint one standalone.
 
 ```sh
-./bin/skill-auditor ./some/other/skills --json
+./bin/agent-toolbox-checkup ./some/other/skills --json
 ```
 
 Flags:
@@ -48,7 +53,7 @@ which the plugin layer below does directly instead.
 ## As a Claude Code plugin
 
 This repo is also a plugin: it bundles the CLI with a `/audit-skills` slash
-command. Inside a live agent session, the command runs `skill-auditor --json`
+command. Inside a live agent session, the command runs `agent-toolbox-checkup --json`
 for the deterministic facts (lint issues, volume count), then reads every
 scanned skill's description together in a single pass and identifies which
 ones plausibly compete for the same kind of request — using the agent's own
@@ -65,7 +70,7 @@ during development, the pattern documented for testing Claude Code plugin
 skills is:
 
 ```sh
-cc --plugin-dir /path/to/skill-auditor
+cc --plugin-dir /path/to/agent-toolbox-checkup
 ```
 
 (Verify this flag against your current Claude Code version's docs — plugin
@@ -73,7 +78,7 @@ loading flags can change between releases.) Once loaded, run `/audit-skills`
 in a session.
 
 First run builds the CLI via `scripts/build.sh` (requires a Go toolchain on
-PATH) and caches the binary at `bin/skill-auditor`.
+PATH) and caches the binary at `bin/agent-toolbox-checkup`.
 
 ## Development
 

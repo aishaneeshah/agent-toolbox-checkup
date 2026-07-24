@@ -5,9 +5,9 @@ import (
 	"io"
 	"os"
 
-	"github.com/aishaneeshah/skill-auditor/internal/audit"
-	"github.com/aishaneeshah/skill-auditor/internal/discover"
-	"github.com/aishaneeshah/skill-auditor/internal/report"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/audit"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/discover"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/report"
 )
 
 func runScan(opts *options, extraArgs []string, out io.Writer) error {
