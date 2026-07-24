@@ -46,8 +46,8 @@ func ParseFile(path string) (*Skill, error) {
 //
 // Parse fails on a malformed frontmatter block (missing/unterminated "---"
 // delimiters or invalid YAML), or on an I/O error reading r — a missing name
-// or description is not among these; that's a structurally valid parse,
-// left for the lint package to flag.
+// or description is not among these; that's a structurally valid parse whose
+// empty fields simply surface as-is in the report.
 func Parse(r io.Reader, path string) (*Skill, error) {
 	raw, err := io.ReadAll(r)
 	if err != nil {
