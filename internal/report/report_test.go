@@ -12,7 +12,7 @@ func TestBuild(t *testing.T) {
 	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
 	b := &skill.Skill{Name: "b", Description: "desc b", Path: "/path/b/SKILL.md", Source: skill.SourceUser, DisableModelInvocation: true}
 
-	r := Build([]*skill.Skill{a, b}, []string{"/roots/x"})
+	r := Build([]*skill.Skill{a, b}, []string{"/roots/x"}, nil)
 
 	if r.SchemaVersion != SchemaVersion {
 		t.Errorf("SchemaVersion = %d, want %d", r.SchemaVersion, SchemaVersion)
@@ -26,11 +26,28 @@ func TestBuild(t *testing.T) {
 	if r.Summary.ExplicitOnlySkills != 1 {
 		t.Errorf("Summary.ExplicitOnlySkills = %d, want 1", r.Summary.ExplicitOnlySkills)
 	}
+	if r.SessionSkills != nil {
+		t.Errorf("SessionSkills = %+v, want nil when not requested", r.SessionSkills)
+	}
+}
+
+func TestBuild_WithSessionSkills(t *testing.T) {
+	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
+	sess := &SessionSkills{Available: true, Names: []string{"dataviz", "verify"}, Source: "claude-code-headless-init"}
+
+	r := Build([]*skill.Skill{a}, []string{"/roots/x"}, sess)
+
+	if r.SessionSkills == nil || !r.SessionSkills.Available {
+		t.Fatalf("SessionSkills = %+v, want available", r.SessionSkills)
+	}
+	if len(r.SessionSkills.Names) != 2 {
+		t.Errorf("SessionSkills.Names = %v, want 2 entries", r.SessionSkills.Names)
+	}
 }
 
 func TestWriteJSON_RoundTrips(t *testing.T) {
 	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
-	r := Build([]*skill.Skill{a}, []string{"/roots/x"})
+	r := Build([]*skill.Skill{a}, []string{"/roots/x"}, &SessionSkills{Available: true, Names: []string{"dataviz"}, Source: "claude-code-headless-init"})
 
 	var buf bytes.Buffer
 	if err := WriteJSON(&buf, r); err != nil {
@@ -51,11 +68,14 @@ func TestWriteJSON_RoundTrips(t *testing.T) {
 	if got.Summary != r.Summary {
 		t.Errorf("round-tripped Summary = %+v, want %+v", got.Summary, r.Summary)
 	}
+	if got.SessionSkills == nil || !got.SessionSkills.Available || len(got.SessionSkills.Names) != 1 {
+		t.Errorf("round-tripped SessionSkills = %+v, want available with one name", got.SessionSkills)
+	}
 }
 
 func TestWriteTable_DoesNotError(t *testing.T) {
 	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
-	r := Build([]*skill.Skill{a}, []string{"/roots/x"})
+	r := Build([]*skill.Skill{a}, []string{"/roots/x"}, nil)
 
 	var buf bytes.Buffer
 	if err := WriteTable(&buf, r); err != nil {

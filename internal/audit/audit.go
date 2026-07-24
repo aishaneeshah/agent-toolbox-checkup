@@ -8,6 +8,9 @@ import (
 
 type Config struct {
 	Roots []discover.Root
+	// SessionSkills, when non-nil, is the grounding list fetched by the CLI
+	// (built-ins included) and is threaded straight into the report.
+	SessionSkills *report.SessionSkills
 }
 
 // Run discovers skills under cfg.Roots and builds a Report. Returns any
@@ -21,5 +24,5 @@ func Run(cfg Config) (report.Report, []error) {
 		roots[i] = r.Path
 	}
 
-	return report.Build(skills, roots), parseErrs
+	return report.Build(skills, roots, cfg.SessionSkills), parseErrs
 }

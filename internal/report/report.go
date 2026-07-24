@@ -8,16 +8,34 @@ import (
 	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
-// SchemaVersion is the JSON contract version. Bump on any breaking field
-// change — the plugin layer's slash command depends on this shape.
-const SchemaVersion = 2
+// SchemaVersion is the JSON contract version. Bump on any change to the JSON
+// shape a consumer might depend on (added, removed, or renamed fields) — the
+// plugin layer's slash command reads this output.
+const SchemaVersion = 3
 
 type Report struct {
-	SchemaVersion int         `json:"schema_version"`
-	GeneratedAt   time.Time   `json:"generated_at"`
-	RootsScanned  []string    `json:"roots_scanned"`
-	Skills        []SkillJSON `json:"skills"`
-	Summary       Summary     `json:"summary"`
+	SchemaVersion int            `json:"schema_version"`
+	GeneratedAt   time.Time      `json:"generated_at"`
+	RootsScanned  []string       `json:"roots_scanned"`
+	Skills        []SkillJSON    `json:"skills"`
+	SessionSkills *SessionSkills `json:"session_skills,omitempty"`
+	Summary       Summary        `json:"summary"`
+}
+
+// SessionSkills is the grounding list: the skills loaded in a live Claude Code
+// session — built-ins included — fetched via a headless probe. It is present
+// only when --session-skills is requested.
+//
+// It is names only: it says WHICH skills compete for routing this session, not
+// what each one does. A name appearing here without a matching on-disk skill
+// (e.g. a built-in) means the agent must supply that skill's behavior from its
+// own knowledge — the absence of a description here is not evidence of no
+// routing overlap.
+type SessionSkills struct {
+	Available bool     `json:"available"`
+	Names     []string `json:"names,omitempty"`
+	Source    string   `json:"source,omitempty"`
+	Error     string   `json:"error,omitempty"`
 }
 
 type SkillJSON struct {
@@ -43,7 +61,7 @@ type Summary struct {
 // compete for the same request (routing entropy) is decided in the plugin
 // layer, where an agent reads the full Skills list in one pass and reasons
 // about intent, not through anything computed here.
-func Build(skills []*skill.Skill, roots []string) Report {
+func Build(skills []*skill.Skill, roots []string, sessionSkills *SessionSkills) Report {
 	skillsJSON := make([]SkillJSON, len(skills))
 	for i, s := range skills {
 		skillsJSON[i] = SkillJSON{
@@ -66,6 +84,7 @@ func Build(skills []*skill.Skill, roots []string) Report {
 		GeneratedAt:   time.Now().UTC(),
 		RootsScanned:  roots,
 		Skills:        skillsJSON,
+		SessionSkills: sessionSkills,
 		Summary: Summary{
 			TotalSkills:          len(skills),
 			ModelInvocableSkills: modelInvocable,

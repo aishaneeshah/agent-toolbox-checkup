@@ -10,10 +10,11 @@ import (
 // package-level vars) so newRootCmd can be called repeatedly in tests
 // without flag state leaking between invocations.
 type options struct {
-	jsonOutput bool
-	paths      []string
-	projectDir string
-	homeDir    string
+	jsonOutput    bool
+	paths         []string
+	projectDir    string
+	homeDir       string
+	sessionSkills bool
 }
 
 // newRootCmd builds the CLI. There is deliberately only one command: an
@@ -47,4 +48,5 @@ func registerScanFlags(cmd *cobra.Command, opts *options) {
 	f.StringArrayVar(&opts.paths, "path", nil, "extra directory to scan for skills (repeatable)")
 	f.StringVar(&opts.projectDir, "project-dir", "", "override the project directory (default: current directory)")
 	f.StringVar(&opts.homeDir, "home-dir", "", "override the user home directory (default: $HOME)")
+	f.BoolVar(&opts.sessionSkills, "session-skills", false, "also fetch the full skill set of a live Claude Code session (built-ins included) via a headless `claude` probe, as a grounding list (requires the claude CLI on PATH)")
 }
