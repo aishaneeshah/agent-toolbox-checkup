@@ -1,14 +1,4 @@
-// Package session fetches the set of skills loaded in a live Claude Code
-// session — including built-ins that have no file on disk — by running the
-// `claude` CLI in headless mode and reading the skill list from its init
-// event.
-//
-// This is a deterministic, factual lookup, not a judgment: it answers "which
-// skills are competing for routing this session", which the on-disk file scan
-// alone cannot see (built-ins are compiled into Claude Code, not stored as
-// SKILL.md files). It is names only — it says which skills exist, not what
-// each one does.
-package session
+package checkup
 
 import (
 	"bufio"

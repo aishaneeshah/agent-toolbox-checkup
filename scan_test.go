@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/report"
+	"github.com/aishaneeshah/agent-toolbox-checkup/internal/checkup"
 )
 
 func writeFixtureSkill(t *testing.T, dir, name, extraFrontmatter, description string) {
@@ -46,7 +46,7 @@ func TestScan_JSONOutput_Inventory(t *testing.T) {
 		t.Fatalf("unexpected error: %v\n%s", err, out.String())
 	}
 
-	var r report.Report
+	var r checkup.Report
 	if jsonErr := json.Unmarshal(out.Bytes(), &r); jsonErr != nil {
 		t.Fatalf("output is not valid JSON: %v\n%s", jsonErr, out.String())
 	}
@@ -82,7 +82,7 @@ func TestScan_PositionalPathArgument_Works(t *testing.T) {
 		t.Fatalf("unexpected error: %v\n%s", err, out.String())
 	}
 
-	var r report.Report
+	var r checkup.Report
 	if jsonErr := json.Unmarshal(out.Bytes(), &r); jsonErr != nil {
 		t.Fatalf("output is not valid JSON: %v\n%s", jsonErr, out.String())
 	}
@@ -105,7 +105,7 @@ func TestScan_PositionalPathArgument_NamedLikeFormerSubcommand(t *testing.T) {
 		t.Fatalf("unexpected error: %v\n%s", err, out.String())
 	}
 
-	var r report.Report
+	var r checkup.Report
 	if jsonErr := json.Unmarshal(out.Bytes(), &r); jsonErr != nil {
 		t.Fatalf("output is not valid JSON: %v\n%s", jsonErr, out.String())
 	}

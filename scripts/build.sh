@@ -10,4 +10,4 @@ if ! command -v go >/dev/null 2>&1; then
 fi
 
 mkdir -p "$ROOT/bin"
-( cd "$ROOT" && go build -o "$ROOT/bin/agent-toolbox-checkup" ./cmd/agent-toolbox-checkup )
+( cd "$ROOT" && go build -o "$ROOT/bin/agent-toolbox-checkup" . )

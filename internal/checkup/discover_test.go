@@ -1,12 +1,10 @@
-package discover
+package checkup
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 func writeSkill(t *testing.T, dir, name, description string) string {
@@ -31,8 +29,8 @@ func TestDiscoverSkills_Basic(t *testing.T) {
 	writeSkill(t, userRoot, "user-skill", "a user skill")
 
 	found, errs := DiscoverSkills([]Root{
-		{Path: projectRoot, Source: skill.SourceProject},
-		{Path: userRoot, Source: skill.SourceUser},
+		{Path: projectRoot, Source: SourceProject},
+		{Path: userRoot, Source: SourceUser},
 	})
 	if len(errs) != 0 {
 		t.Fatalf("unexpected parse errors: %v", errs)
@@ -41,14 +39,14 @@ func TestDiscoverSkills_Basic(t *testing.T) {
 		t.Fatalf("found %d skills, want 2: %+v", len(found), found)
 	}
 
-	byName := map[string]*skill.Skill{}
+	byName := map[string]*Skill{}
 	for _, s := range found {
 		byName[s.Name] = s
 	}
-	if byName["proj-skill"].Source != skill.SourceProject {
+	if byName["proj-skill"].Source != SourceProject {
 		t.Errorf("proj-skill Source = %s, want project", byName["proj-skill"].Source)
 	}
-	if byName["user-skill"].Source != skill.SourceUser {
+	if byName["user-skill"].Source != SourceUser {
 		t.Errorf("user-skill Source = %s, want user", byName["user-skill"].Source)
 	}
 }
@@ -56,7 +54,7 @@ func TestDiscoverSkills_Basic(t *testing.T) {
 func TestDiscoverSkills_MissingRoot(t *testing.T) {
 	tmp := t.TempDir()
 	found, errs := DiscoverSkills([]Root{
-		{Path: filepath.Join(tmp, "does-not-exist"), Source: skill.SourceProject},
+		{Path: filepath.Join(tmp, "does-not-exist"), Source: SourceProject},
 	})
 	if len(errs) != 0 {
 		t.Errorf("missing root should not produce errors, got: %v", errs)
@@ -79,7 +77,7 @@ func TestDiscoverSkills_Symlink(t *testing.T) {
 		t.Fatalf("Symlink: %v", err)
 	}
 
-	found, errs := DiscoverSkills([]Root{{Path: root, Source: skill.SourceUser}})
+	found, errs := DiscoverSkills([]Root{{Path: root, Source: SourceUser}})
 	if len(errs) != 0 {
 		t.Fatalf("unexpected parse errors: %v", errs)
 	}
@@ -103,10 +101,10 @@ func TestDiscoverSkills_SymlinkCycle(t *testing.T) {
 	}
 
 	done := make(chan struct{})
-	var found []*skill.Skill
+	var found []*Skill
 	var errs []error
 	go func() {
-		found, errs = DiscoverSkills([]Root{{Path: root, Source: skill.SourceProject}})
+		found, errs = DiscoverSkills([]Root{{Path: root, Source: SourceProject}})
 		close(done)
 	}()
 
@@ -146,8 +144,8 @@ func TestDiscoverSkills_DedupPriorityOrder(t *testing.T) {
 
 	// project listed first -> should win priority over user.
 	found, errs := DiscoverSkills([]Root{
-		{Path: projectRoot, Source: skill.SourceProject},
-		{Path: userRoot, Source: skill.SourceUser},
+		{Path: projectRoot, Source: SourceProject},
+		{Path: userRoot, Source: SourceUser},
 	})
 	if len(errs) != 0 {
 		t.Fatalf("unexpected parse errors: %v", errs)
@@ -155,7 +153,7 @@ func TestDiscoverSkills_DedupPriorityOrder(t *testing.T) {
 	if len(found) != 1 {
 		t.Fatalf("found %d skills, want exactly 1 (deduped): %+v", len(found), found)
 	}
-	if found[0].Source != skill.SourceProject {
+	if found[0].Source != SourceProject {
 		t.Errorf("Source = %s, want project (first root wins)", found[0].Source)
 	}
 }
@@ -173,7 +171,7 @@ func TestDiscoverSkills_ParseErrorDoesNotAbortScan(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	found, errs := DiscoverSkills([]Root{{Path: root, Source: skill.SourceProject}})
+	found, errs := DiscoverSkills([]Root{{Path: root, Source: SourceProject}})
 	if len(errs) != 1 {
 		t.Fatalf("errs = %v, want exactly 1 parse error", errs)
 	}
@@ -203,7 +201,7 @@ func TestDiscoverSkills_UnreadableSubdirectoryIsReportedNotSilentlyDropped(t *te
 		t.Skip("skipping: current user can read a chmod 0000 directory (likely running as root)")
 	}
 
-	found, errs := DiscoverSkills([]Root{{Path: root, Source: skill.SourceProject}})
+	found, errs := DiscoverSkills([]Root{{Path: root, Source: SourceProject}})
 	if len(errs) != 1 {
 		t.Fatalf("errs = %v, want exactly 1 error for the unreadable subdirectory (previously silently swallowed)", errs)
 	}

@@ -1,11 +1,7 @@
-// Package report assembles scan results into a stable, JSON-serializable
-// shape and renders it as either a human-readable table or JSON.
-package report
+package checkup
 
 import (
 	"time"
-
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 // SchemaVersion is the JSON contract version. Bump on any change to the JSON
@@ -61,7 +57,7 @@ type Summary struct {
 // compete for the same request (routing entropy) is decided in the plugin
 // layer, where an agent reads the full Skills list in one pass and reasons
 // about intent, not through anything computed here.
-func Build(skills []*skill.Skill, roots []string, sessionSkills *SessionSkills) Report {
+func Build(skills []*Skill, roots []string, sessionSkills *SessionSkills) Report {
 	skillsJSON := make([]SkillJSON, len(skills))
 	for i, s := range skills {
 		skillsJSON[i] = SkillJSON{
@@ -77,7 +73,7 @@ func Build(skills []*skill.Skill, roots []string, sessionSkills *SessionSkills) 
 		}
 	}
 
-	modelInvocable := len(skill.ModelInvocablePool(skills))
+	modelInvocable := len(ModelInvocablePool(skills))
 
 	return Report{
 		SchemaVersion: SchemaVersion,
