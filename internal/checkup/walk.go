@@ -1,11 +1,9 @@
-package discover
+package checkup
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
-
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 // DiscoverSkills walks each root in order and parses every SKILL.md found.
@@ -17,7 +15,7 @@ import (
 // A root that doesn't exist is silently skipped (project/user skill dirs
 // commonly don't exist). A SKILL.md that fails to parse is reported via
 // parseErrs rather than aborting the whole scan.
-func DiscoverSkills(roots []Root) (found []*skill.Skill, parseErrs []error) {
+func DiscoverSkills(roots []Root) (found []*Skill, parseErrs []error) {
 	seen := map[string]bool{}
 
 	for _, root := range roots {
@@ -41,7 +39,7 @@ func DiscoverSkills(roots []Root) (found []*skill.Skill, parseErrs []error) {
 			}
 			seen[real] = true
 
-			s, err := skill.ParseFile(p)
+			s, err := ParseFile(p)
 			if err != nil {
 				parseErrs = append(parseErrs, err)
 				continue

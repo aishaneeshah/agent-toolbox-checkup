@@ -1,12 +1,9 @@
-package audit
+package checkup
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/discover"
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 func writeSkillFile(t *testing.T, dir, name, frontmatterExtra, description string) {
@@ -34,7 +31,7 @@ func TestRun_EndToEnd(t *testing.T) {
 	writeSkillFile(t, root, "no-description", "", "") // empty description -> excluded from the model-invocable pool (nothing to route against)
 
 	r, parseErrs := Run(Config{
-		Roots: []discover.Root{{Path: root, Source: skill.SourceProject}},
+		Roots: []Root{{Path: root, Source: SourceProject}},
 	})
 	if len(parseErrs) != 0 {
 		t.Fatalf("unexpected parse errors: %v", parseErrs)

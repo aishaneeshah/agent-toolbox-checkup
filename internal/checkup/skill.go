@@ -1,6 +1,8 @@
-// Package skill models a Claude Code Agent Skill (a SKILL.md file with YAML
-// frontmatter) and parses it from disk.
-package skill
+// Package checkup is the deterministic engine behind the audit skill: it
+// discovers Claude Code Agent Skills on disk, parses and inventories them, and
+// grounds the inventory against the live session's full skill list. Deciding
+// which skills overlap is the agent's job, not this package's.
+package checkup
 
 // Source identifies where a Skill was discovered from.
 type Source string

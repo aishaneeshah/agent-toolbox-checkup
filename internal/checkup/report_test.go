@@ -1,18 +1,16 @@
-package report
+package checkup
 
 import (
 	"bytes"
 	"encoding/json"
 	"testing"
-
-	"github.com/aishaneeshah/agent-toolbox-checkup/internal/skill"
 )
 
 func TestBuild(t *testing.T) {
-	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
-	b := &skill.Skill{Name: "b", Description: "desc b", Path: "/path/b/SKILL.md", Source: skill.SourceUser, DisableModelInvocation: true}
+	a := &Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: SourceProject}
+	b := &Skill{Name: "b", Description: "desc b", Path: "/path/b/SKILL.md", Source: SourceUser, DisableModelInvocation: true}
 
-	r := Build([]*skill.Skill{a, b}, []string{"/roots/x"}, nil)
+	r := Build([]*Skill{a, b}, []string{"/roots/x"}, nil)
 
 	if r.SchemaVersion != SchemaVersion {
 		t.Errorf("SchemaVersion = %d, want %d", r.SchemaVersion, SchemaVersion)
@@ -32,10 +30,10 @@ func TestBuild(t *testing.T) {
 }
 
 func TestBuild_WithSessionSkills(t *testing.T) {
-	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
+	a := &Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: SourceProject}
 	sess := &SessionSkills{Available: true, Names: []string{"dataviz", "verify"}, Source: "claude-code-headless-init"}
 
-	r := Build([]*skill.Skill{a}, []string{"/roots/x"}, sess)
+	r := Build([]*Skill{a}, []string{"/roots/x"}, sess)
 
 	if r.SessionSkills == nil || !r.SessionSkills.Available {
 		t.Fatalf("SessionSkills = %+v, want available", r.SessionSkills)
@@ -46,8 +44,8 @@ func TestBuild_WithSessionSkills(t *testing.T) {
 }
 
 func TestWriteJSON_RoundTrips(t *testing.T) {
-	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
-	r := Build([]*skill.Skill{a}, []string{"/roots/x"}, &SessionSkills{Available: true, Names: []string{"dataviz"}, Source: "claude-code-headless-init"})
+	a := &Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: SourceProject}
+	r := Build([]*Skill{a}, []string{"/roots/x"}, &SessionSkills{Available: true, Names: []string{"dataviz"}, Source: "claude-code-headless-init"})
 
 	var buf bytes.Buffer
 	if err := WriteJSON(&buf, r); err != nil {
@@ -74,8 +72,8 @@ func TestWriteJSON_RoundTrips(t *testing.T) {
 }
 
 func TestWriteTable_DoesNotError(t *testing.T) {
-	a := &skill.Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: skill.SourceProject}
-	r := Build([]*skill.Skill{a}, []string{"/roots/x"}, nil)
+	a := &Skill{Name: "a", Description: "desc a", Path: "/path/a/SKILL.md", Source: SourceProject}
+	r := Build([]*Skill{a}, []string{"/roots/x"}, nil)
 
 	var buf bytes.Buffer
 	if err := WriteTable(&buf, r); err != nil {

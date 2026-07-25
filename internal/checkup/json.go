@@ -1,4 +1,4 @@
-package report
+package checkup
 
 import (
 	"encoding/json"
