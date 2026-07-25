@@ -85,20 +85,17 @@ session started with custom plugins or settings.
 
 ## As a Claude Code plugin
 
-This repo is also a plugin: it bundles the CLI with an `audit-skills` slash
-command. Loaded as a plugin, commands are namespaced by the plugin, so you
-invoke it as `/agent-toolbox-checkup:audit-skills`. Inside a live agent
-session, the command runs `agent-toolbox-checkup
---json` to inventory the skills, then reads every scanned skill's description
-together in a single pass and identifies which ones plausibly compete for the
-same kind of request — using the agent's own
-reasoning directly, no lexical prefilter, no embeddings API or extra API key
-required. For each group it identifies, it reads the full bodies and renders
-a real verdict (routing-risk / false-positive). It also cross-checks the
-scanned skills against whatever else is already live in the agent's own
-context (built-in and installed skills that have no file for the CLI to
-find), since those still compete for routing even though they can't be
-edited.
+This repo is also a plugin: it bundles the CLI with an `agent-toolbox-checkup`
+skill, invoked as `/agent-toolbox-checkup` (a manual, user-invoked skill — it
+never auto-triggers, so it stays out of the routing pool it audits). Inside a
+live agent session, it runs `agent-toolbox-checkup --json --session-skills` to
+inventory the skills, then reads every scanned skill's description in a single
+pass and identifies which ones plausibly compete for the same kind of request
+— using the agent's own reasoning directly, no lexical prefilter, no embeddings
+API or extra API key required. It reports only actionable routing risks (each
+with a one-line fix), and cross-checks the scanned skills against everything
+else live in the session — built-ins and other plugins that have no file for
+the CLI to find but still compete for routing.
 
 To try it locally, point Claude Code at this repo as a plugin directory —
 during development, the pattern documented for testing Claude Code plugin
@@ -110,7 +107,7 @@ claude --plugin-dir /path/to/agent-toolbox-checkup
 
 (Verify this flag against your current Claude Code version's docs — plugin
 loading flags can change between releases.) Once loaded, run
-`/agent-toolbox-checkup:audit-skills` in a session.
+`/agent-toolbox-checkup` in a session.
 
 First run builds the CLI via `scripts/build.sh` (requires a Go toolchain on
 PATH) and caches the binary at `bin/agent-toolbox-checkup`.
