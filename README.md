@@ -85,8 +85,10 @@ session started with custom plugins or settings.
 
 ## As a Claude Code plugin
 
-This repo is also a plugin: it bundles the CLI with a `/audit-skills` slash
-command. Inside a live agent session, the command runs `agent-toolbox-checkup
+This repo is also a plugin: it bundles the CLI with an `audit-skills` slash
+command. Loaded as a plugin, commands are namespaced by the plugin, so you
+invoke it as `/agent-toolbox-checkup:audit-skills`. Inside a live agent
+session, the command runs `agent-toolbox-checkup
 --json` to inventory the skills, then reads every scanned skill's description
 together in a single pass and identifies which ones plausibly compete for the
 same kind of request — using the agent's own
@@ -103,12 +105,12 @@ during development, the pattern documented for testing Claude Code plugin
 skills is:
 
 ```sh
-cc --plugin-dir /path/to/agent-toolbox-checkup
+claude --plugin-dir /path/to/agent-toolbox-checkup
 ```
 
 (Verify this flag against your current Claude Code version's docs — plugin
-loading flags can change between releases.) Once loaded, run `/audit-skills`
-in a session.
+loading flags can change between releases.) Once loaded, run
+`/agent-toolbox-checkup:audit-skills` in a session.
 
 First run builds the CLI via `scripts/build.sh` (requires a Go toolchain on
 PATH) and caches the binary at `bin/agent-toolbox-checkup`.
