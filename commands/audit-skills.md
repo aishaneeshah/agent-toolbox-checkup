@@ -11,12 +11,10 @@ A **quick** check for routing entropy: skills whose descriptions overlap enough 
 
 ## 1. Run the tool
 
-Your binary is `$CLAUDE_PLUGIN_ROOT/bin/agent-toolbox-checkup`. Use `$CLAUDE_PLUGIN_ROOT` directly — do not search the filesystem for it.
+Your binary is `${CLAUDE_PLUGIN_ROOT}/bin/agent-toolbox-checkup`. Use `${CLAUDE_PLUGIN_ROOT}` directly — do not search the filesystem for it.
 
-- If that binary is missing, build it once: `bash "$CLAUDE_PLUGIN_ROOT/scripts/build.sh"` (needs Go on PATH; if it fails, say so and stop).
-- Run `"$CLAUDE_PLUGIN_ROOT/bin/agent-toolbox-checkup" --json --session-skills` and parse the JSON.
-
-(If `$CLAUDE_PLUGIN_ROOT` is empty — a `--plugin-dir` dev load rather than an installed plugin — locate the plugin directory in a single step, e.g. `find ~ -type d -path '*/agent-toolbox-checkup' -name agent-toolbox-checkup 2>/dev/null` looking for the one that contains `.claude-plugin/` and `bin/`, then reuse it. Do not run more than one search.)
+- If that binary is missing, build it once: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/build.sh"` (needs Go on PATH; if it fails, say so and stop).
+- Run `"${CLAUDE_PLUGIN_ROOT}/bin/agent-toolbox-checkup" --json --session-skills` and parse the JSON.
 
 ## 2. Spot overlaps from descriptions
 
