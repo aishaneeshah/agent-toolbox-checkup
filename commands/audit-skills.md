@@ -38,7 +38,7 @@ If nothing genuinely overlaps, that is a clean result — do not manufacture ris
 For each actionable risk:
 
 > ⚠️ `skill-a` ⇄ `skill-b`
-> 2–3 lines on *why* they collide: the shared trigger or intent that makes the router hesitate between them, quoting the specific overlapping phrasing so the reader actually understands the problem.
+> One line (~30 words) on *why* they collide — the shared trigger or intent, quoting the specific overlapping phrasing, enough to grasp the problem at a glance.
 > **Fix:** one-line remedy on the editable skill.
 
 (remedy = sharpen the description, add a disambiguating trigger phrase, set `disable-model-invocation: true`, or merge.)
@@ -48,4 +48,4 @@ Then a single closing line, with nothing after it:
 - if risks found: **`N routing risk(s) found — fixes above.`**
 - if clean: **`✓ No routing entropy — M skills route cleanly.`**
 
-Keep the whole thing tight — no methodology, no preamble, no per-skill walkthrough, no list of what you ruled out. The 2–3 line reason is the one place to spend words.
+Keep the whole thing tight — no methodology, no preamble, no per-skill walkthrough, no list of what you ruled out.
