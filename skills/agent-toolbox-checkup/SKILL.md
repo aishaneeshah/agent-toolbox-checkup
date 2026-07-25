@@ -1,9 +1,11 @@
 ---
-description: Fast, lightweight check for routing entropy — skills whose descriptions overlap enough to make the model's skill selection unreliable
+name: agent-toolbox-checkup
+description: A fast, lightweight check for routing entropy — Claude Code skills whose descriptions overlap enough to make the model's skill selection unreliable. Use when the user asks to audit, check, or review their skills for overlap, conflicts, or routing problems.
 allowed-tools: Bash(*), Read
+disable-model-invocation: true
 ---
 
-# /agent-toolbox-checkup:audit-skills
+# Agent Toolbox Checkup
 
 A **quick** check for routing entropy: skills whose descriptions overlap enough that the model can't reliably pick between them. The router only ever sees descriptions, so judge from descriptions — this is a lightweight pass, not an investigation.
 
