@@ -35,13 +35,19 @@ If nothing genuinely overlaps, that is a clean result — do not manufacture ris
 
 ## 4. Report: short and structured
 
-For each actionable risk:
+For each actionable risk, three lines:
 
 > ⚠️ `skill-a` ⇄ `skill-b`
-> One line (~30 words) on *why* they collide — the shared trigger or intent, quoting the specific overlapping phrasing, enough to grasp the problem at a glance.
-> **Fix:** one-line remedy on the editable skill.
+> **Why:** one sentence — the kind of request that matches both, quoting the specific overlapping phrase from their descriptions. No routing theory, no restating the descriptions.
+> **Fix:** one sentence — a concrete edit to the editable skill.
 
-(remedy = sharpen the description, add a disambiguating trigger phrase, set `disable-model-invocation: true`, or merge.)
+Match this shape:
+
+> ⚠️ `pdf-rotate` ⇄ `pdf-tools`
+> **Why:** "rotate this PDF" hits both — `pdf-tools` says it "handles any PDF manipulation," which swallows `pdf-rotate`'s trigger.
+> **Fix:** Narrow `pdf-tools` to exclude rotation, or fold `pdf-rotate` into it.
+
+(Fix options: sharpen the description, add a disambiguating trigger phrase, set `disable-model-invocation: true`, or merge.)
 
 Then a single closing line, with nothing after it:
 
